@@ -1,0 +1,35 @@
+name: Mert NuGet Publisher
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build NuGet
+        run: |
+          dotnet pack src/Mert.Core/Mert.Core.csproj \
+            -c Release \
+            -o ./packages
+
+      - name: Publish NuGet
+        run: |
+          dotnet nuget push "./packages/*.nupkg" \
+            --api-key "${{ secrets.GITHUB_TOKEN }}" \
+            --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
